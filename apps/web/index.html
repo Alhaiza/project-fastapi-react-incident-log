@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+
+    <title>{{APP_NAME}}</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="{{FAVICON_32}}" />
+    <link rel="icon" type="image/png" sizes="16x16" href="{{FAVICON_16}}" />
+
+    <!-- Primary Meta -->
+    <meta name="description" content="{{APP_DESCRIPTION}}" />
+    <meta name="keywords" content="{{APP_KEYWORDS}}" />
+    <meta name="author" content="{{APP_AUTHOR}}" />
+    <meta name="theme-color" content="{{APP_THEME_COLOR}}" />
+    <meta name="robots" content="index,follow" />
+    <meta name="referrer" content="no-referrer" />
+
+    <!-- Canonical -->
+    <link rel="canonical" href="{{APP_URL}}" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="{{APP_TITLE}}" />
+    <meta property="og:url" content="{{APP_URL}}" />
+    <meta property="og:title" content="{{APP_TITLE}}" />
+    <meta property="og:description" content="{{APP_DESCRIPTION}}" />
+    <meta property="og:image" content="{{APP_OG_IMAGE}}" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="400" />
+    <meta property="og:locale" content="{{APP_LOCALE}}" />
+    <meta property="og:type" content="website" />
+
+    <!-- Schema.org / itemprop -->
+    <meta itemprop="name" content="{{APP_TITLE}}" />
+    <meta itemprop="description" content="{{APP_DESCRIPTION}}" />
+    <meta itemprop="image" content="{{APP_OG_IMAGE}}" />
+    <meta itemprop="url" content="{{APP_URL}}" />
+    <meta itemprop="author" content="{{APP_AUTHOR}}" />
+    <meta itemprop="publisher" content="{{APP_AUTHOR}}" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="{{APP_TWITTER_HANDLE}}" />
+    <meta name="twitter:title" content="{{APP_TITLE}}" />
+    <meta name="twitter:description" content="{{APP_DESCRIPTION}}" />
+    <meta name="twitter:url" content="{{APP_URL}}" />
+    <meta name="twitter:image" content="{{APP_OG_IMAGE}}" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Phosphor Icons (local CDN) -->
+    <link rel="stylesheet" type="text/css" href="/cdn-assets/icons/@phosphor-icons/regular/style.css" />
+    <link rel="stylesheet" type="text/css" href="/cdn-assets/icons/@phosphor-icons/thin/style.css" />
+    <link rel="stylesheet" type="text/css" href="/cdn-assets/icons/@phosphor-icons/light/style.css" />
+    <link rel="stylesheet" type="text/css" href="/cdn-assets/icons/@phosphor-icons/bold/style.css" />
+    <link rel="stylesheet" type="text/css" href="/cdn-assets/icons/@phosphor-icons/fill/style.css" />
+    <link rel="stylesheet" type="text/css" href="/cdn-assets/icons/@phosphor-icons/duotone/style.css" />
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
