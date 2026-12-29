@@ -36,6 +36,9 @@ All notable changes to the backend are documented here. The format follows
 
 ### Changed
 
+- Updated root `README.md` incrementally with the Tactical Incident & Operations Log overview,
+  implemented backend/frontend capabilities, monorepo layout highlights, local quick start
+  (migration, seeding, servers, tests), and tracked documentation links.
 - Verified `BE_JWT_ACTIVE=true` enforcement across `/incident/*` end-to-end (`401`
   unauthenticated, `403` invalid token, `200` with valid Bearer JWT across Create, Read, Filter,
   Update, and Delete) and restored `apps/backend/.env` to `BE_JWT_ACTIVE=false` for local
