@@ -1,0 +1,16 @@
+{
+  "name": "socionouva",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:raw": "nx run-many -t serve --projects=backend,web --parallel=2 --outputStyle=stream",
+    "setup:backend": "python -m venv apps\\backend\\.venv && apps\\backend\\.venv\\Scripts\\python.exe -m pip install --upgrade pip && apps\\backend\\.venv\\Scripts\\pip.exe install -r apps\\backend\\requirements.txt",
+    "setup:web": "npm install --prefix apps/web"
+  },
+  "devDependencies": {
+    "nx": "23.0.1"
+  }
+}

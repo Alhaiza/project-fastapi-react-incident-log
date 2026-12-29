@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "backend",
+  "projectType": "application",
+  "sourceRoot": "apps/backend",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "if exist .venv\\Scripts\\python.exe (.venv\\Scripts\\python api.py --port 8020) else (python api.py --port 8020)",
+        "cwd": "apps/backend",
+        "env": {
+          "LOGURU_LEVEL": "WARNING"
+        }
+      }
+    }
+  }
+}
