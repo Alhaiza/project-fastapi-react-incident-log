@@ -9,6 +9,9 @@ All notable changes to the backend are documented here. The format follows
 
 ### Added
 
+- Production VPS + Dokploy deployment guide (`docs/DEPLOYMENT_VPS_DOKPLOY.md`) covering Ubuntu
+  24.04 SSH/UFW hardening, Dokploy + GHCR registry setup, private PostgreSQL/Redis provisioning
+  on `prod_db_net`, `compose.prod.yaml` env parity, post-deploy verification, backups, and rollback.
 - Production deployment artifacts for Dokploy/Coolify and GHCR (`compose.prod.yaml`,
   `.env.prod.example`, `.github/workflows/deploy.yml`): pre-built GHCR images with one-shot
   `migrate` (`alembic upgrade head`) init-service gating `backend`, zero public host ports,
