@@ -1,0 +1,24 @@
+# Git & VCS
+.git
+.gitignore
+
+# Dependencies & build artifacts
+node_modules
+build
+dist
+
+# Local env files & secrets
+env/.env
+env/.env.*
+!env/.env.example
+.env
+.env.*
+
+# Logs, docs & IDE
+*.log
+.vscode
+.idea
+*.swp
+README.md
+AI_GUIDE.md
+project.json

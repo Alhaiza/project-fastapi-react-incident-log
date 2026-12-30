@@ -1,0 +1,30 @@
+# Git & VCS
+.git
+.gitignore
+
+# Virtual environments & caches
+.venv
+venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Secrets & local env files
+.env
+.env.*
+!.env.example
+
+# Tests, docs & local tooling
+tests
+*.log
+logs
+.vscode
+.idea
+*.swp
+README.md
+AI_GUIDE.md
+project.json

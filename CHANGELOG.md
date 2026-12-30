@@ -5,6 +5,17 @@ All notable changes to the backend are documented here. The format follows
 
 ## [Unreleased]
 
+`2026-12-30`
+
+### Added
+
+- Docker integration for full-stack local deployment (`compose.yaml`, `apps/backend/Dockerfile`,
+  `apps/backend/.dockerignore`, `apps/web/Dockerfile`, `apps/web/.dockerignore`,
+  `apps/web/nginx.conf`, `.env.docker.example`): multi-stage non-root builds on
+  `python:3.12.10-slim`, `node:26.15.1-alpine`, and `nginx:1.30.9-alpine` connected to the shared
+  `local-db_db_net` PostgreSQL/Redis Docker network with loopback port bindings, read-only root
+  filesystems, memory caps, and Nginx reverse proxying for `/api/v1/apps/` and `/cdn-assets/`.
+
 `2026-12-29`
 
 ### Added
