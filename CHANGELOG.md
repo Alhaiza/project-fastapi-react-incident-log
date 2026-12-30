@@ -24,6 +24,25 @@ All notable changes to the backend are documented here. The format follows
   `local-db_db_net` PostgreSQL/Redis Docker network with loopback port bindings, read-only root
   filesystems, memory caps, and Nginx reverse proxying for `/api/v1/apps/` and `/cdn-assets/`.
 
+### Changed
+
+- Standardized Docker and PostgreSQL naming across local, production, CI/CD, and docs
+  (`compose.yaml`, `compose.prod.yaml`, `.env.docker.example`, `.env.prod.example`,
+  `.github/workflows/deploy.yml`, `apps/web/package.json`, `README.md`,
+  `docs/DEPLOYMENT_VPS_DOKPLOY.md`): renamed stack/images/containers to `tactical-incident`
+  (`tactical-incident-backend`, `tactical-incident-web`, GHCR prefix
+  `ghcr.io/<owner>/tactical-incident`) and migrated PostgreSQL database to `db_tactical_incident`.
+- `POST /incident/add` (`apps/backend/schemas/incident.py`, `apps/backend/repositories/incident.py`,
+  `apps/backend/service/incident.py`, `docs/api/incident.md`): server now auto-generates sequential
+  `INC-<YYYY>-<SEQ>` incident codes under a PostgreSQL transaction advisory lock
+  (`pg_advisory_xact_lock`, namespace `7271002`) with 3x collision retry, ignoring any client-sent
+  `code`; `PUT /incident/update` treats `code` as immutable.
+- `apps/web/src/modules/incident/components/IncidentFormModal.tsx`,
+  `apps/web/src/modules/incident/schemas/incident-form.schema.ts`,
+  `apps/web/src/services/incident.service.ts`, and `apps/web/src/types/incident.ts`: removed the
+  manual `Incident Code` input and payload field from create/edit forms while keeping `code` visible
+  read-only in edit modal headers, table columns, sorting, and search.
+
 ### Fixed
 
 - `apps/backend/auth/auth_bearer.py`: removed the hardcoded JWT bypass token check in `JWTBearer`

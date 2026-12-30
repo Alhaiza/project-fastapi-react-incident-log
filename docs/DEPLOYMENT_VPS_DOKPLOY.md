@@ -20,7 +20,7 @@ flowchart LR
     Traefik --> Web["web (Nginx non-root)<br/>expose :8080 | mem 128m"]
     Web -->|"app_net (internal)<br/>/api/v1/apps/*"| Backend["backend (FastAPI non-root)<br/>expose :8020 | mem 512m"]
     Migrate["migrate (alembic upgrade head)<br/>one-shot | mem 256m"] -->|"service_completed_successfully"| Backend
-    Migrate -->|"prod_db_net"| Postgres["PostgreSQL 16<br/>postgres:5432 (basic_crud_db)"]
+    Migrate -->|"prod_db_net"| Postgres["PostgreSQL 16<br/>postgres:5432 (db_tactical_incident)"]
     Backend -->|"prod_db_net"| Postgres
     Backend -->|"prod_db_net"| Redis["Redis 7<br/>redis:6379"]
 ```
@@ -169,11 +169,11 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      POSTGRES_DB: basic_crud_db
+      POSTGRES_DB: db_tactical_incident
     volumes:
       - prod_pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d basic_crud_db"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d db_tactical_incident"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -260,11 +260,11 @@ Masukkan seluruh variabel berikut pada tab **Environment** di Dokploy (ganti sem
 
 | Key | Wajib | Nilai Contoh / Default Aman | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GHCR_IMAGE_PREFIX` | Ya | `ghcr.io/change-me-owner/change-me-repo` | **Wajib huruf kecil semua**, sesuai `ghcr.io/<owner>/<repo>`. |
+| `GHCR_IMAGE_PREFIX` | Ya | `ghcr.io/change-me-owner/tactical-incident` | **Wajib huruf kecil semua**, sesuai `ghcr.io/<owner>/tactical-incident`. |
 | `IMAGE_TAG` | Ya | `latest` atau `sha-51e6f46` | Tag deterministik dari GHCR (`sha-<7>` disarankan untuk rilis ter-pin). |
 | `PROD_DB_NETWORK` | Ya | `prod_db_net` | Nama network eksternal tempat `postgres` & `redis` berjalan. |
 | `PROD_PROXY_NETWORK` | Ya | `dokploy-network` | Nama network reverse proxy Dokploy (`coolify` jika memakai Coolify). |
-| `BE_DATABASE_URL` | Ya | `postgresql+psycopg2://incident_app:CHANGE_ME_STRONG_PG_PASSWORD@postgres:5432/basic_crud_db` | Hostname **`postgres`** adalah nama service di `prod_db_net` (bukan `localhost`). |
+| `BE_DATABASE_URL` | Ya | `postgresql+psycopg2://incident_app:CHANGE_ME_STRONG_PG_PASSWORD@postgres:5432/db_tactical_incident` | Hostname **`postgres`** adalah nama service di `prod_db_net` (bukan `localhost`). |
 | `BE_REDIS_HOST` | Ya | `redis` | Nama service Redis di `prod_db_net`. |
 | `BE_REDIS_PORT` | Ya | `6379` | Port internal Redis. |
 | `BE_REDIS_PASSWORD` | Ya | `CHANGE_ME_STRONG_REDIS_PASSWORD` | Harus sama dengan `REDIS_PASSWORD` di stack DB. |
@@ -365,18 +365,18 @@ sudo ss -tulpn | grep -E ':(22|80|443|3000|5432|6379|8020)\b'
 Buat direktori backup di VPS dan jadwalkan cron harian (retensi 14 hari):
 
 ```bash
-sudo mkdir -p /var/backups/basic_crud_db && sudo chown deploy:deploy /var/backups/basic_crud_db
+sudo mkdir -p /var/backups/db_tactical_incident && sudo chown deploy:deploy /var/backups/db_tactical_incident
 
 # Uji backup manual terkompresi (format custom .dump, aman untuk pg_restore)
-docker exec prod-postgres pg_dump -U incident_app -d basic_crud_db -Fc \
-  > "/var/backups/basic_crud_db/basic_crud_db_$(date +%F_%H%M).dump"
-ls -lh /var/backups/basic_crud_db/
+docker exec prod-postgres pg_dump -U incident_app -d db_tactical_incident -Fc \
+  > "/var/backups/db_tactical_incident/db_tactical_incident_$(date +%F_%H%M).dump"
+ls -lh /var/backups/db_tactical_incident/
 ```
 
 Tambahkan ke `crontab -e` milik user `deploy` (jalan setiap pukul 02:00 UTC + hapus file >14 hari):
 
 ```cron
-0 2 * * * docker exec prod-postgres pg_dump -U incident_app -d basic_crud_db -Fc > /var/backups/basic_crud_db/basic_crud_db_$(date +\%F_\%H\%M).dump && find /var/backups/basic_crud_db -name "*.dump" -mtime +14 -delete
+0 2 * * * docker exec prod-postgres pg_dump -U incident_app -d db_tactical_incident -Fc > /var/backups/db_tactical_incident/db_tactical_incident_$(date +\%F_\%H\%M).dump && find /var/backups/db_tactical_incident -name "*.dump" -mtime +14 -delete
 ```
 
 ### 6.3 Prosedur Rollback Cepat ke Tag `sha-<7>` Sebelumnya

@@ -1,5 +1,5 @@
 {
-  "name": "fs-vibe-base",
+  "name": "tactical-incident-web",
   "version": "1.0.0",
   "scripts": {
     "dev": "vite --host",

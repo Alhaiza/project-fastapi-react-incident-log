@@ -1,4 +1,4 @@
-name: basic-crud-react-fastapi-prod
+name: tactical-incident-prod
 
 x-logging: &default-logging
   driver: json-file

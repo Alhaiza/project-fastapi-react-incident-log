@@ -29,11 +29,11 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci_test_password
-          POSTGRES_DB: basic_crud_db
+          POSTGRES_DB: db_tactical_incident
         ports:
           - 5432:5432
         options: >-
-          --health-cmd="pg_isready -U postgres -d basic_crud_db"
+          --health-cmd="pg_isready -U postgres -d db_tactical_incident"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
@@ -50,7 +50,7 @@ jobs:
       BE_KAFKA_SERVER: ""
       BE_KAFKA_TOPIC_FILE_EXTRACTION: ""
       BE_KAFKA_MAX_REQUEST: "1048576"
-      BE_DATABASE_URL: postgresql+psycopg2://postgres:ci_test_password@127.0.0.1:5432/basic_crud_db
+      BE_DATABASE_URL: postgresql+psycopg2://postgres:ci_test_password@127.0.0.1:5432/db_tactical_incident
       BE_REDIS_HOST: 127.0.0.1
       BE_REDIS_PASSWORD: ""
       BE_REDIS_PORT: "6379"
@@ -143,8 +143,8 @@ jobs:
         env:
           INPUT_DEPLOY_TAG: ${{ inputs.deploy_tag }}
         run: |
-          repo_lower="$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
-          image_prefix="ghcr.io/${repo_lower}"
+          owner_lower="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image_prefix="ghcr.io/${owner_lower}/tactical-incident"
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ -n "${INPUT_DEPLOY_TAG}" ]; then
             image_tag="${INPUT_DEPLOY_TAG}"
             should_build="false"

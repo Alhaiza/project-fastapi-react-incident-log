@@ -28,7 +28,7 @@ This monorepo builds on the **Vibe Coding Base Project** blueprint, which also h
 | Layer | Tech |
 |-------|------|
 | Backend | Python 3.12 + FastAPI + SQLAlchemy 2.0 + Pydantic v2 + Alembic (`apps/backend`, `be-fastapi`) · Blueprint also supports `be-python` / `be-rust` |
-| Database | PostgreSQL via SQLAlchemy + Alembic (`basic_crud_db`, revision `0003`) · Blueprint also supports Supabase (`be-python`) |
+| Database | PostgreSQL via SQLAlchemy + Alembic (`db_tactical_incident`, revision `0003`) · Blueprint also supports Supabase (`be-python`) |
 | Web | React 18 + TypeScript + Vite 6 + Tailwind CSS 4 + TanStack Table + React Hook Form + Zod + Zustand + shadcn/ui (`apps/web`, `web-reactjs`) |
 | Mobile | Flutter MVVM + Provider (`mobile-flutter`) |
 | Agent | Agno + FastMCP, OpenRouter LLMs (`agent-python`) |
@@ -120,7 +120,7 @@ The end-to-end flow is described in [`AGENTS.md`](AGENTS.md). Slash commands (`/
 ### Quick Start (Incident Log Monorepo)
 
 1. **Configure environment files** from the tracked examples:
-   - Copy `apps/backend/.env.example` to `apps/backend/.env` and set `BE_DATABASE_URL` to your local PostgreSQL instance (for example `basic_crud_db` on `127.0.0.1:5432`).
+   - Copy `apps/backend/.env.example` to `apps/backend/.env` and set `BE_DATABASE_URL` to your local PostgreSQL instance (for example `db_tactical_incident` on `127.0.0.1:5432`).
    - Copy `apps/web/env/.env.example` to `apps/web/env/.env` (leave `VITE_API_BASE_URL` empty to use the Vite dev proxy `/api/v1/apps` -> `http://127.0.0.1:8020/`).
 
 2. **Install dependencies & run database migrations** (from `apps/backend/`):
@@ -163,9 +163,9 @@ Containerized deployment uses multi-stage non-root images (`apps/backend/Dockerf
    ```powershell
    docker compose -f "$env:USERPROFILE\docker-db\compose.yaml" --env-file "$env:USERPROFILE\docker-db\.env" --profile pg up -d --wait
    ```
-   Ensure the `basic_crud_db` database exists inside `local-postgres` (one-time):
+   Ensure the `db_tactical_incident` database exists inside `local-postgres` (one-time):
    ```powershell
-   docker exec local-postgres psql -U postgres -d postgres -c "CREATE DATABASE basic_crud_db;"
+   docker exec local-postgres psql -U postgres -d postgres -c "CREATE DATABASE db_tactical_incident;"
    ```
 
 2. **Create `.env.docker`** from the tracked template and match `BE_DATABASE_URL` and `BE_REDIS_PASSWORD` with `~/docker-db/.env`:

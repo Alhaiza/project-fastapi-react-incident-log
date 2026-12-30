@@ -1,12 +1,12 @@
-name: basic-crud-react-fastapi
+name: tactical-incident
 
 services:
   backend:
     build:
       context: ./apps/backend
       dockerfile: Dockerfile
-    image: basic-crud-react-fastapi-backend:local
-    container_name: basic-crud-backend
+    image: tactical-incident-backend:local
+    container_name: tactical-incident-backend
     restart: unless-stopped
     env_file:
       - .env.docker
@@ -44,8 +44,8 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1/apps}
-    image: basic-crud-react-fastapi-web:local
-    container_name: basic-crud-web
+    image: tactical-incident-web:local
+    container_name: tactical-incident-web
     restart: unless-stopped
     depends_on:
       backend:
