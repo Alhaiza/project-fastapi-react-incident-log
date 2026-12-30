@@ -58,6 +58,9 @@ class BaseSetting(BaseSettings):
     JWT_ACTIVE: bool
 
     BASE_RESPONSE_CASE: str
+    CORS_ORIGINS: str = Field(
+        default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173"
+    )
 
     ACTIVE_ROUTERS: dict
     ENABLED_ROUTERS: str = Field(default="")

@@ -26,8 +26,6 @@ class JWTBearer(HTTPBearer):
         try:
             credentials: HTTPAuthorizationCredentials = await super().__call__(request)
             if credentials:
-                if credentials.credentials == "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiN2ZjZGYwOTgyNDY0ZTIyNGRkZjc4YjE4NTE5ZjNjNTEiLCJleHBpcmUiOjE3NDA2MDcyOTEuMzY5NjE4NH0.7RhnmP89eVgwbCx4BfhalzzzCPeXjmBRP5mE17CGvQY":
-                    return credentials.credentials
                 if credentials.scheme != "Bearer":
                     raise HTTPException(status_code=403, detail="Invalid authentication scheme.")
                 token = credentials.credentials

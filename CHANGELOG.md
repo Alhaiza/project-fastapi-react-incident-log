@@ -21,6 +21,16 @@ All notable changes to the backend are documented here. The format follows
   `local-db_db_net` PostgreSQL/Redis Docker network with loopback port bindings, read-only root
   filesystems, memory caps, and Nginx reverse proxying for `/api/v1/apps/` and `/cdn-assets/`.
 
+### Fixed
+
+- `apps/backend/auth/auth_bearer.py`: removed the hardcoded JWT bypass token check in `JWTBearer`
+  so all authenticated requests require a valid signed token when `BE_JWT_ACTIVE=true`.
+- `apps/backend/config/base.py`, `apps/backend/api.py`, and `.env.docker.example`: replaced the
+  hardcoded `CORSMiddleware` origin list with environment-driven `BE_CORS_ORIGINS` parsing
+  (defaulting to local dev origins and filtering out wildcard `*` when `allow_credentials=True`).
+- `apps/web/index.html`: replaced all `{{...}}` SEO and Open Graph metadata placeholders with
+  Tactical Incident & Operations Log metadata.
+
 `2026-12-29`
 
 ### Added
