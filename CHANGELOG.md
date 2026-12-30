@@ -9,6 +9,11 @@ All notable changes to the backend are documented here. The format follows
 
 ### Added
 
+- Production deployment artifacts for Dokploy/Coolify and GHCR (`compose.prod.yaml`,
+  `.env.prod.example`, `.github/workflows/deploy.yml`): pre-built GHCR images with one-shot
+  `migrate` (`alembic upgrade head`) init-service gating `backend`, zero public host ports,
+  separated `app_net`/`db_net`/`proxy_net` networks, `json-file` log rotation, and a 4-job
+  GitHub Actions CI/CD pipeline (`test-backend`, `test-web`, `build-push`, `deploy`).
 - Docker integration for full-stack local deployment (`compose.yaml`, `apps/backend/Dockerfile`,
   `apps/backend/.dockerignore`, `apps/web/Dockerfile`, `apps/web/.dockerignore`,
   `apps/web/nginx.conf`, `.env.docker.example`): multi-stage non-root builds on

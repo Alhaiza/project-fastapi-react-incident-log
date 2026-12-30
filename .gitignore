@@ -59,6 +59,7 @@ venv/
 .env.*
 !.env.example
 !.env.docker.example
+!.env.prod.example
 
 # Logs
 *.log

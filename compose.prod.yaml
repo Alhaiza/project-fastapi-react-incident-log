@@ -1,0 +1,141 @@
+name: basic-crud-react-fastapi-prod
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend-env: &backend-env
+  PORT: "8020"
+  BE_ACTIVE_ROUTERS: ${BE_ACTIVE_ROUTERS:-}
+  BE_ALLOWED_GATEWAY_NETWORKS: ${BE_ALLOWED_GATEWAY_NETWORKS:-}
+  BE_BASE_RESPONSE_CASE: ${BE_BASE_RESPONSE_CASE:-camelCase}
+  BE_CORS_ORIGINS: ${BE_CORS_ORIGINS:-}
+  BE_ENABLED_ROUTERS: ${BE_ENABLED_ROUTERS:-}
+  BE_EXCLUDE_UPLOAD_EXTENSIONS: ${BE_EXCLUDE_UPLOAD_EXTENSIONS:-}
+  BE_JWT_ACTIVE: ${BE_JWT_ACTIVE:-true}
+  BE_JWT_ALGORITH: ${BE_JWT_ALGORITH:-HS256}
+  BE_JWT_EXPIRED: ${BE_JWT_EXPIRED:-3600}
+  BE_JWT_REFRESH: ${BE_JWT_REFRESH:-604800}
+  BE_JWT_SECRET: ${BE_JWT_SECRET:?Set BE_JWT_SECRET}
+  BE_LIFETIME_JWT: ${BE_LIFETIME_JWT:-604800}
+  BE_KAFKA_SERVER: ${BE_KAFKA_SERVER:-}
+  BE_KAFKA_TOPIC_FILE_EXTRACTION: ${BE_KAFKA_TOPIC_FILE_EXTRACTION:-}
+  BE_KAFKA_MAX_REQUEST: ${BE_KAFKA_MAX_REQUEST:-1048576}
+  BE_DATABASE_URL: ${BE_DATABASE_URL:?Set BE_DATABASE_URL}
+  BE_REDIS_HOST: ${BE_REDIS_HOST:-redis}
+  BE_REDIS_PASSWORD: ${BE_REDIS_PASSWORD:?Set BE_REDIS_PASSWORD}
+  BE_REDIS_PORT: ${BE_REDIS_PORT:-6379}
+  BE_REDIS_DB: ${BE_REDIS_DB:-0}
+  BE_PROOFY_API_KEY: ${BE_PROOFY_API_KEY:?Set BE_PROOFY_API_KEY}
+  BE_PROOFY_URL: ${BE_PROOFY_URL:?Set BE_PROOFY_URL}
+  BE_ENC_ACTIVE: ${BE_ENC_ACTIVE:-false}
+  BE_ENC_SECRET: ${BE_ENC_SECRET:?Set BE_ENC_SECRET}
+  BE_ENC_SECRET_PERMISSION: ${BE_ENC_SECRET_PERMISSION:?Set BE_ENC_SECRET_PERMISSION}
+  BE_MAX_THREADS_WORKERS: ${BE_MAX_THREADS_WORKERS:-64}
+  BE_RATE_LIMIT: ${BE_RATE_LIMIT:-100000}
+  BE_RATE_LIMIT_WINDOW: ${BE_RATE_LIMIT_WINDOW:-60}
+  BE_SMTP_EMAIL: ${BE_SMTP_EMAIL:?Set BE_SMTP_EMAIL}
+  BE_SMTP_PASSWORD: ${BE_SMTP_PASSWORD:-}
+  BE_SMTP_HOST: ${BE_SMTP_HOST:?Set BE_SMTP_HOST}
+  BE_SMTP_PORT: ${BE_SMTP_PORT:-587}
+  BE_SMTP_USE_TLS: ${BE_SMTP_USE_TLS:-true}
+  BE_SMTP_TYPE: ${BE_SMTP_TYPE:-smtp}
+  BE_SMTP_SENDER: ${BE_SMTP_SENDER:-}
+  BE_S3FS_KEY: ${BE_S3FS_KEY:?Set BE_S3FS_KEY}
+  BE_S3FS_SECRET: ${BE_S3FS_SECRET:?Set BE_S3FS_SECRET}
+  BE_S3FS_END_POINT: ${BE_S3FS_END_POINT:?Set BE_S3FS_END_POINT}
+  BE_S3FS_PATH_AGENT: ${BE_S3FS_PATH_AGENT:-/tmp}
+
+services:
+  migrate:
+    image: ${GHCR_IMAGE_PREFIX:?Set GHCR_IMAGE_PREFIX}-backend:${IMAGE_TAG:?Set IMAGE_TAG}
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment:
+      <<: *backend-env
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    networks:
+      - db_net
+
+  backend:
+    image: ${GHCR_IMAGE_PREFIX:?Set GHCR_IMAGE_PREFIX}-backend:${IMAGE_TAG:?Set IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *backend-env
+    expose:
+      - "8020"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8020/monitoring/threadpool', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - db_net
+      - app_net
+
+  web:
+    image: ${GHCR_IMAGE_PREFIX:?Set GHCR_IMAGE_PREFIX}-web:${IMAGE_TAG:?Set IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    expose:
+      - "8080"
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app_net
+      - proxy_net
+
+networks:
+  app_net:
+    driver: bridge
+    internal: true
+  db_net:
+    external: true
+    name: ${PROD_DB_NETWORK:-prod_db_net}
+  proxy_net:
+    external: true
+    name: ${PROD_PROXY_NETWORK:-dokploy-network}
