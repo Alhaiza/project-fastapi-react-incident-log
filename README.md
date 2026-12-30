@@ -94,6 +94,8 @@ fs-vibe-base/
 ├── sprint/                  # Sprint tracking (01-sprint-planning.md)
 ├── design/                  # Design system tokens & specs (design/web/DESIGN.md)
 ├── docs/                    # Technical & API documentation (docs/api/incident.md)
+├── compose.yaml             # Hardened multi-stage Docker Compose stack (backend + web)
+├── .env.docker.example      # Docker runtime env template (connected to local-db_db_net)
 └── CHANGELOG.md             # Root Keep-a-Changelog release history
 ```
 
@@ -151,6 +153,44 @@ The end-to-end flow is described in [`AGENTS.md`](AGENTS.md). Slash commands (`/
 6. **Run Automated Backend Tests** (from `apps/backend/`):
    ```bash
    python -m unittest discover -s tests -t . -v
+   ```
+
+### Running with Docker (Connected to `~/docker-db/`)
+
+Containerized deployment uses multi-stage non-root images (`apps/backend/Dockerfile` on `python:3.12.10-slim` and `apps/web/Dockerfile` on `node:26.15.1-alpine` → `nginx:1.30.9-alpine`) wired to the shared external database network `local-db_db_net` from `~/docker-db/`, leaving native `apps/backend/.env` and `apps/web/env/.env` untouched.
+
+1. **Start the shared database stack** (`postgres` + `redis` only, via `--profile pg`):
+   ```powershell
+   docker compose -f "$env:USERPROFILE\docker-db\compose.yaml" --env-file "$env:USERPROFILE\docker-db\.env" --profile pg up -d --wait
+   ```
+   Ensure the `basic_crud_db` database exists inside `local-postgres` (one-time):
+   ```powershell
+   docker exec local-postgres psql -U postgres -d postgres -c "CREATE DATABASE basic_crud_db;"
+   ```
+
+2. **Create `.env.docker`** from the tracked template and match `BE_DATABASE_URL` and `BE_REDIS_PASSWORD` with `~/docker-db/.env`:
+   ```powershell
+   Copy-Item ".env.docker.example" ".env.docker"
+   ```
+
+3. **Build and start the application containers:**
+   ```powershell
+   docker compose up -d --build --wait
+   ```
+   - Web UI (Nginx SPA + `/api/v1/apps/` & `/cdn-assets/` proxy): `http://127.0.0.1:3000/incidents` (health: `/healthz`)
+   - Backend API (Swagger UI): `http://127.0.0.1:8020/docs` (health: `/monitoring/threadpool`)
+
+4. **Apply database migrations (and optionally seed sample incidents):**
+   ```powershell
+   docker compose exec backend alembic upgrade head
+   docker compose exec backend python scripts/seed_incidents.py
+   ```
+
+5. **Inspect status/logs or stop the stack:**
+   ```powershell
+   docker compose ps
+   docker compose logs -f --tail=100
+   docker compose down
    ```
 
 ### Blueprint Multi-Service Stack
