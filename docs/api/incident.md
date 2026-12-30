@@ -19,8 +19,8 @@ Add a new incident.
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `code` | string | yes | trimmed, 3–32 chars, `^[A-Z0-9-]+$`, unique |
 | `title` | string | yes | trimmed, 3–200 chars |
+| `code` | any | no | ignored if sent; server always auto-generates `INC-<YYYY>-<SEQ>` |
 | `description` | string | no | blank becomes `null` |
 | `severity` | enum | no | `LOW` \| `MEDIUM` \| `HIGH` \| `CRITICAL` (default `MEDIUM`) |
 | `status` | enum | no | `OPEN` \| `INVESTIGATING` \| `RESOLVED` \| `CLOSED` (default `OPEN`) |
@@ -61,9 +61,9 @@ Add a new incident.
 
 | Status | Description |
 |---|---|
-| `200` | Incident added successfully |
-| `400` | `"Incident code already exists"` or a database constraint violation |
-| `422` | Validation error (extra field, invalid enum, `code` format or length) |
+| `200` | Incident added successfully with server-generated `INC-<YYYY>-<SEQ>` code |
+| `400` | Database constraint violation |
+| `422` | Validation error (extra unknown field, invalid enum, or invalid `title` length) |
 
 ---
 
@@ -78,7 +78,7 @@ Partial update by `id`. Only the fields sent are changed; send `null` to clear a
 | `id` | integer (`> 0`) | yes |
 | *(all `IncidentCreateDTO` fields)* | | no |
 
-`code`, `title`, `severity`, and `status` cannot be `null`.
+`title`, `severity`, and `status` cannot be `null`. `code` is immutable and ignored if included in the request payload.
 
 ```json
 { "id": 1, "status": "RESOLVED", "assigneeName": null, "resolutionNotes": "Replication restored." }
@@ -88,8 +88,8 @@ Partial update by `id`. Only the fields sent are changed; send `null` to clear a
 
 | Status | Description |
 |---|---|
-| `200` | Incident updated |
-| `400` | `"Incident not found"` or `"Incident code already exists"` |
+| `200` | Incident updated (`code` remains unchanged) |
+| `400` | `"Incident not found"` |
 | `422` | Validation error |
 
 ---

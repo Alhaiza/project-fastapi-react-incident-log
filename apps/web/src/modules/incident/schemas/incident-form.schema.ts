@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  INCIDENT_CODE_REGEX,
   INCIDENT_ENVIRONMENTS,
   INCIDENT_SEVERITIES,
   INCIDENT_STATUSES,
@@ -11,19 +10,6 @@ import {
 } from '@/types/incident';
 
 export const incidentFormSchema = z.object({
-  code: z
-    .string()
-    .transform((value) => value.trim().toUpperCase())
-    .pipe(
-      z
-        .string()
-        .min(3, 'Code must be at least 3 characters')
-        .max(32, 'Code must be at most 32 characters')
-        .regex(
-          INCIDENT_CODE_REGEX,
-          'Use uppercase letters, numbers, and hyphens only (e.g. INC-2026-001)'
-        )
-    ),
   title: z
     .string()
     .transform((value) => value.trim())
@@ -102,7 +88,6 @@ function emptyToNull(value: string): string | null {
 export function buildIncidentDefaultValues(incident: Incident | null): IncidentFormValues {
   if (!incident) {
     return {
-      code: '',
       title: '',
       severity: 'MEDIUM',
       status: 'OPEN',
@@ -118,7 +103,6 @@ export function buildIncidentDefaultValues(incident: Incident | null): IncidentF
   }
 
   return {
-    code: incident.code,
     title: incident.title,
     severity: incident.severity,
     status: incident.status,
@@ -137,7 +121,6 @@ export function toIncidentCreatePayload(values: IncidentParsedValues): IncidentC
   const environmentValue: IncidentEnvironment =
     values.environment === '' ? null : values.environment;
   return {
-    code: values.code,
     title: values.title,
     severity: values.severity,
     status: values.status,

@@ -1,4 +1,5 @@
 """Business logic for the Tactical Incident & Operations Log service."""
+from datetime import datetime, timezone
 from time import time
 from typing import Any, NoReturn
 
@@ -19,6 +20,8 @@ from schemas.metadata import MetadataFailed, MetadataSuccess
 from schemas.pagination import Pagination
 from util.database import session_scope
 from util.helper import get_execution_time
+
+MAX_CODE_GENERATION_RETRIES = 3
 
 
 def _raise_bad_request(message: str, start_time: float) -> NoReturn:
@@ -68,19 +71,33 @@ def _sanitize_filters(
 
 
 def add_incident(dto: IncidentCreateDTO) -> BaseResponse:
-    """Create a new incident after enforcing unique incident code."""
+    """Create a new incident with a server-generated sequential incident code."""
     start_time = time()
-    try:
-        with session_scope() as session:
-            repository = IncidentRepository(session)
-            if repository.exists_by_code(dto.code):
-                _raise_bad_request("Incident code already exists", start_time)
-            created_record = repository.create(dto.model_dump())
-    except HTTPException:
-        raise
-    except IntegrityError as error:
-        logger.warning("Incident creation integrity violation: {}", error.orig)
-        _raise_bad_request(_map_integrity_error(error), start_time)
+    created_record: dict[str, Any] = {}
+
+    for attempt in range(MAX_CODE_GENERATION_RETRIES):
+        try:
+            with session_scope() as session:
+                repository = IncidentRepository(session)
+                payload = dto.model_dump()
+                current_year = datetime.now(timezone.utc).year
+                payload["code"] = repository.generate_next_code(current_year)
+                created_record = repository.create(payload)
+            break
+        except HTTPException:
+            raise
+        except IntegrityError as error:
+            raw_message = str(error.orig) if error.orig is not None else ""
+            if (
+                "ix_incidents_code" in raw_message
+                and attempt < MAX_CODE_GENERATION_RETRIES - 1
+            ):
+                logger.warning(
+                    "Incident code collision on attempt {}, retrying", attempt + 1
+                )
+                continue
+            logger.warning("Incident creation integrity violation: {}", error.orig)
+            _raise_bad_request(_map_integrity_error(error), start_time)
 
     return BaseResponse(
         data=created_record,
@@ -155,10 +172,11 @@ def get_one_incident(incident_id: int) -> BaseResponse:
 
 
 def update_incident(dto: IncidentUpdateDTO) -> BaseResponse:
-    """Update an existing incident by integer id with duplicate code protection."""
+    """Update an existing incident by integer id while keeping its code immutable."""
     start_time = time()
     updates = dto.model_dump(exclude_unset=True)
     updates.pop("id", None)
+    updates.pop("code", None)
 
     try:
         with session_scope() as session:
@@ -166,11 +184,6 @@ def update_incident(dto: IncidentUpdateDTO) -> BaseResponse:
             existing_record = repository.get_by_id(dto.id)
             if not existing_record:
                 _raise_bad_request("Incident not found", start_time)
-            new_code = updates.get("code")
-            if new_code is not None and repository.exists_by_code(
-                new_code, exclude_id=dto.id
-            ):
-                _raise_bad_request("Incident code already exists", start_time)
             updated_record = repository.update(dto.id, updates)
     except HTTPException:
         raise

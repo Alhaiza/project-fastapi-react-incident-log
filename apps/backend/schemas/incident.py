@@ -46,7 +46,7 @@ DEFAULT_INCIDENT_SEARCH_FIELDS: tuple[str, ...] = (
     "assigneeName",
     "affectedService",
 )
-NON_NULLABLE_UPDATE_FIELDS: tuple[str, ...] = ("code", "title", "severity", "status")
+NON_NULLABLE_UPDATE_FIELDS: tuple[str, ...] = ("title", "severity", "status")
 
 
 def _strip_required_text(value: Any) -> Any:
@@ -73,7 +73,7 @@ class IncidentCreateDTO(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    code: str = Field(..., min_length=3, max_length=32, pattern=INCIDENT_CODE_PATTERN)
+    code: Any = Field(default=None, exclude=True)
     title: str = Field(..., min_length=3, max_length=200)
     description: str | None = Field(default=None)
     severity: IncidentSeverity = Field(default="MEDIUM")
@@ -86,7 +86,7 @@ class IncidentCreateDTO(BaseModel):
     externalReference: str | None = Field(default=None, max_length=128)
     resolutionNotes: str | None = Field(default=None)
 
-    @field_validator("code", "title", mode="before")
+    @field_validator("title", mode="before")
     @classmethod
     def normalize_required_text(cls, value: Any) -> Any:
         """Trim outer whitespace on required text fields before length validation."""
@@ -119,9 +119,7 @@ class IncidentUpdateDTO(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: int = Field(..., gt=0)
-    code: str | None = Field(
-        default=None, min_length=3, max_length=32, pattern=INCIDENT_CODE_PATTERN
-    )
+    code: Any = Field(default=None, exclude=True)
     title: str | None = Field(default=None, min_length=3, max_length=200)
     description: str | None = Field(default=None)
     severity: IncidentSeverity | None = Field(default=None)
@@ -134,10 +132,10 @@ class IncidentUpdateDTO(BaseModel):
     externalReference: str | None = Field(default=None, max_length=128)
     resolutionNotes: str | None = Field(default=None)
 
-    @field_validator("code", "title", mode="before")
+    @field_validator("title", mode="before")
     @classmethod
     def normalize_required_text(cls, value: Any) -> Any:
-        """Trim outer whitespace on non-null code and title updates."""
+        """Trim outer whitespace on non-null title updates."""
         return _strip_required_text(value)
 
     @field_validator(

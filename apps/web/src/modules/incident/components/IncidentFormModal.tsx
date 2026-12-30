@@ -85,12 +85,6 @@ export function IncidentFormModal({
     }
   };
 
-  const codeField = register('code', {
-    onChange: (event) => {
-      event.target.value = String(event.target.value).toUpperCase();
-    },
-  });
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="dark max-w-2xl max-h-[90vh] flex flex-col gap-0 overflow-hidden p-0 bg-card border border-border-primary text-font-primary font-sans">
@@ -124,60 +118,31 @@ export function IncidentFormModal({
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="incident-form-code"
-                  className="font-sans text-label-md font-medium text-font-primary"
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="incident-form-title"
+                className="font-sans text-label-md font-medium text-font-primary"
+              >
+                Title <span className="text-error-bold">*</span>
+              </label>
+              <input
+                id="incident-form-title"
+                type="text"
+                placeholder="Primary PostgreSQL replication lag"
+                maxLength={200}
+                aria-invalid={Boolean(errors.title)}
+                aria-describedby={errors.title ? 'incident-form-title-error' : undefined}
+                className={fieldClass(Boolean(errors.title))}
+                {...register('title')}
+              />
+              {errors.title && (
+                <p
+                  id="incident-form-title-error"
+                  className="font-sans text-label-sm font-medium text-error-bold"
                 >
-                  Incident Code <span className="text-error-bold">*</span>
-                </label>
-                <input
-                  id="incident-form-code"
-                  type="text"
-                  placeholder="INC-2026-001"
-                  maxLength={32}
-                  aria-invalid={Boolean(errors.code)}
-                  aria-describedby={errors.code ? 'incident-form-code-error' : undefined}
-                  className={`${fieldClass(Boolean(errors.code))} font-mono uppercase`}
-                  {...codeField}
-                />
-                {errors.code && (
-                  <p
-                    id="incident-form-code-error"
-                    className="font-sans text-label-sm font-medium text-error-bold"
-                  >
-                    {errors.code.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <label
-                  htmlFor="incident-form-title"
-                  className="font-sans text-label-md font-medium text-font-primary"
-                >
-                  Title <span className="text-error-bold">*</span>
-                </label>
-                <input
-                  id="incident-form-title"
-                  type="text"
-                  placeholder="Primary PostgreSQL replication lag"
-                  maxLength={200}
-                  aria-invalid={Boolean(errors.title)}
-                  aria-describedby={errors.title ? 'incident-form-title-error' : undefined}
-                  className={fieldClass(Boolean(errors.title))}
-                  {...register('title')}
-                />
-                {errors.title && (
-                  <p
-                    id="incident-form-title-error"
-                    className="font-sans text-label-sm font-medium text-error-bold"
-                  >
-                    {errors.title.message}
-                  </p>
-                )}
-              </div>
+                  {errors.title.message}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

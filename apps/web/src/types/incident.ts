@@ -51,7 +51,6 @@ export interface Incident {
 }
 
 export interface IncidentCreatePayload {
-  code: string;
   title: string;
   description?: string | null;
   severity?: IncidentSeverity;
@@ -67,7 +66,6 @@ export interface IncidentCreatePayload {
 
 export interface IncidentUpdatePayload {
   id: number;
-  code?: string;
   title?: string;
   description?: string | null;
   severity?: IncidentSeverity;

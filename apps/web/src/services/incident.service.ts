@@ -38,7 +38,6 @@ export function sanitizeIncidentCreatePayload(
   input: IncidentCreatePayload
 ): IncidentCreatePayload {
   const payload: IncidentCreatePayload = {
-    code: input.code.trim().toUpperCase(),
     title: input.title.trim(),
   };
 
@@ -83,9 +82,6 @@ export function sanitizeIncidentUpdatePayload(
     id: input.id,
   };
 
-  if (input.code !== undefined) {
-    payload.code = input.code.trim().toUpperCase();
-  }
   if (input.title !== undefined) {
     payload.title = input.title.trim();
   }

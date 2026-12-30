@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import String, and_, cast, or_, select
+from sqlalchemy import String, and_, cast, or_, select, text
 from sqlalchemy import delete as sqlalchemy_delete
 from sqlalchemy import update as sqlalchemy_update
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
@@ -17,6 +17,8 @@ from util.sql_query_builder import build_filter_conditions
 NON_TEXT_SEARCH_FIELDS: frozenset[str] = frozenset(
     {"id", "dueAt", "createdAt", "updatedAt"}
 )
+INCIDENT_CODE_LOCK_NAMESPACE = 7271002
+INCIDENT_CODE_PREFIX = "INC"
 
 
 def _coerce_integer_id(identifier: Any) -> int:
@@ -71,6 +73,25 @@ class IncidentRepository(BaseSQLRepository):
             self.session.execute(statement.limit(1)).scalar_one_or_none()
             is not None
         )
+
+    def generate_next_code(self, year: int) -> str:
+        """Generate the next sequential INC-<YYYY>-<SEQ> code under a transaction advisory lock."""
+        self.session.execute(
+            text("SELECT pg_advisory_xact_lock(:namespace, :year)"),
+            {"namespace": INCIDENT_CODE_LOCK_NAMESPACE, "year": year},
+        )
+        match_pattern = f"^{INCIDENT_CODE_PREFIX}-{year}-[0-9]+$"
+        extract_pattern = f"^{INCIDENT_CODE_PREFIX}-{year}-([0-9]+)$"
+        last_sequence = self.session.execute(
+            text(
+                "SELECT COALESCE("
+                "MAX(CAST(substring(code FROM :extract_pattern) AS BIGINT)), 0"
+                ") FROM incidents WHERE code ~ :match_pattern"
+            ),
+            {"extract_pattern": extract_pattern, "match_pattern": match_pattern},
+        ).scalar_one()
+        next_sequence = int(last_sequence) + 1
+        return f"{INCIDENT_CODE_PREFIX}-{year}-{next_sequence:03d}"
 
     def update(
         self, incident_id: int, data: dict[str, Any]
